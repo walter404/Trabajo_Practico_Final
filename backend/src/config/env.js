@@ -18,6 +18,15 @@ const envSchema = z.object({
         .string()
         .trim()
         .min(1, "La variable MONGODB_URI es obligatoria"),
+
+    CORS_ORIGIN: z
+    .string()
+    .trim()
+    .refine(
+        (value) => URL.canParse(value),
+        "CORS_ORIGIN debe ser una URL válida"
+    )
+    .default("http://localhost:5173"),
 });
 
 // Validamos las variables de entorno.
