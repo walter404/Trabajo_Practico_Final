@@ -1,14 +1,14 @@
+
 import express from "express";
 import helmet from "helmet";
+import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 
-// Importar middleware
+import { env } from "./config/env.js";
+import indexRouter from "./routes/index.routes.js";
+
 import { notFound } from "./middlewares/not-found.middleware.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
-
-//importar cors
-import cors from "cors";
-import {env} from "./config/env.js"
 
 const app = express();
 
@@ -18,7 +18,7 @@ app.disable("x-powered-by");
 // Cabeceras HTTP de seguridad.
 app.use(helmet());
 
-// configuración CORS
+// Configuración CORS.
 app.use(
     cors({
         origin: env.CORS_ORIGIN,
@@ -27,10 +27,10 @@ app.use(
     })
 );
 
-// Permitimos recibir JSON con un límite de tamaño.
+// Límite de tamaño para solicitudes JSON.
 app.use(express.json({ limit: "10kb" }));
 
-// Limitamos solicitudes a la API.
+// Limitación de solicitudes a la API.
 app.use(
     "/api",
     rateLimit({
@@ -41,20 +41,13 @@ app.use(
     })
 );
 
-// Endpoint inicial para comprobar el estado de la API.
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "API de OmniPOS funcionando correctamente",
-    });
-});
+// Registro central de rutas.
+app.use("/api", indexRouter);
 
-// Rutas de los modúlos (se incorporarán posteriormente)
-
-// Capturamos las solicitudes a rutas inexistentes.
+// Middleware para rutas inexistentes.
 app.use(notFound);
 
-// Centralizamos el manejo de errores 
+// Middleware centralizado de errores.
 app.use(errorHandler);
 
 export default app;
